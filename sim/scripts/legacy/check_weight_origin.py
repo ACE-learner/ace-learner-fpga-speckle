@@ -9,22 +9,38 @@ import sys
 import numpy as np
 import torch
 
-ROOT = r'D:\BaiduNetdiskDownload\AI_FOR_YOLOV4'
+# --- 路径解析（不再写死作者机器路径）---
+import os as _os
+from pathlib import Path as _Path
+_REPO = _Path(__file__).resolve().parents[3]
+_LEGACY = _Path(_os.environ.get('SPECKLE_LEGACY_DIR') or (_REPO / 'sim' / 'legacy_data'))
+
+
+def _J(*parts):
+    """作者本机中间产物目录（可用 SPECKLE_LEGACY_DIR 覆盖）。"""
+    return str(_LEGACY.joinpath(*parts))
+
+
+if not _LEGACY.is_dir():
+    _os.sys.exit('[skip] 本脚本是一次性诊断脚本，依赖作者本机的中间产物；'
+                 '把 SPECKLE_LEGACY_DIR 指向那个目录后再运行（当前: %s）' % _LEGACY)
+
+ROOT = str(_REPO)
 sys.path.insert(0, os.path.join(ROOT, '毕设', '毕设', 'predictor'))
 
 CANDIDATES = [
     ('PC对比用(logs_1019 Oct20)', os.path.join(ROOT, 'work', 'logs_1019', 'best_epoch_weights.pth')),
-    ('项目logs(10-19 18:37)', r'D:\YOLOv4-Tiny-超声散斑项目\yolov4-tiny-pytorch\logs\best_epoch_weights.pth'),
-    ('项目model_data', r'D:\YOLOv4-Tiny-超声散斑项目\yolov4-tiny-pytorch\model_data\best_epoch_weights.pth'),
-    ('毕设logs(05-03)', r'D:\BaiduNetdiskDownload\AI_FOR_YOLOV4\毕设\毕设\yolov4_tiny\yolov4_tiny\logs\best_epoch_weights.pth'),
-    ('仓库logs(05-03)', r'D:\BaiduNetdiskDownload\AI_FOR_YOLOV4\yolov4-tiny-pytorch-master(1)\logs\best_epoch_weights.pth'),
+    ('项目logs(10-19 18:37)', _J('yolov4-tiny-pytorch', 'logs', 'best_epoch_weights.pth')),
+    ('项目model_data', _J('yolov4-tiny-pytorch', 'model_data', 'best_epoch_weights.pth')),
+    ('毕设logs(05-03)', _J('bishi-export', 'best_epoch_weights.pth')),
+    ('仓库logs(05-03)', _J('pytorch-export', 'best_epoch_weights.pth')),
 ]
 
 # SD 卡上的折叠权重目录（找一份即可）
 SD_DIRS = [
-    r'D:\fpga_work\SD_CARD\yolov4_tiny_weights',
-    r'D:\fpga_work\sd_weights_oct20',
-    r'E:\yolov4_tiny_weights',
+    _J('sd_card_weights'),
+    _J('sd_weights_oct20'),
+    _J('sd_card_weights'),
 ]
 sd = next((d for d in SD_DIRS if os.path.isdir(d)), None)
 print('SD 折叠权重目录:', sd)

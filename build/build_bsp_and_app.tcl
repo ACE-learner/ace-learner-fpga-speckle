@@ -1,4 +1,10 @@
-set WS "D:/fpga_work/sdk_ws"
+# SDK workspace: pass as first -tclargs argument; default is ../sdk_ws next to this repo
+set WS [expr {[llength $argv] > 0 ? [lindex $argv 0] : [file join [file dirname [file normalize [info script]]] ".." "sdk_ws"]}]
+if {![file isdirectory $WS]} {
+    puts "ERROR: SDK workspace not found: $WS"
+    puts "       usage: xsdk.bat -batch -source build_bsp_and_app.tcl -tclargs <SDK_workspace_dir>"
+    exit 2
+}
 setws $WS
 puts "projects: [getprojects]"
 foreach b {yolov4_tiny_bsp zynq_fsbl_bsp} {

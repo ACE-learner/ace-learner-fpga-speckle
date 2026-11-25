@@ -36,8 +36,8 @@ def load_gt(path):
 def main():
     if len(sys.argv) >= 2:
         log = sys.argv[1]
-        imgs = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, '05_测试数据', 'new_set_A4C')
-        labels = sys.argv[3] if len(sys.argv) > 3 else os.path.join(imgs, 'labels')
+        imgs = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'data', 'images_toshiba_a4c')
+        labels = sys.argv[3] if len(sys.argv) > 3 else os.path.join(ROOT, 'data', 'labels_toshiba_a4c')
     else:
         logs = sorted(glob.glob(os.path.join(ROOT, 'board', 'logs', '*.txt')))
         if not logs:

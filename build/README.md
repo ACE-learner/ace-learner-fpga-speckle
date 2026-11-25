@@ -51,12 +51,12 @@ export_design -format ip_catalog
 
 ```bash
 # 生成 BSP + 编译应用（产物：yolov4_tiny.elf）
-C:\Xilinx\SDK\2018.3\bin\xsdk.bat -batch -source build_bsp_and_app.tcl
+<SDK>\bin\xsdk.bat -batch -source build_bsp_and_app.tcl -tclargs <SDK_workspace_dir>
 ```
 
 BOOT.bin 组成（模板见 `board/boot.bif`，包内相对路径，在包根目录执行）：
 ```
-C:\Xilinx\SDK\2018.3\bin\bootgen.bat -image board/boot.bif -arch zynq -o BOOT.bin -w on
+<SDK>\bin\bootgen.bat -image board/boot.bif -arch zynq -o BOOT.bin -w on
 # 再把 BOOT.bin 打包为 board/sd_boot_image.zip（包内不单独存放大写 BOOT.bin）
 ```
 ```
@@ -112,11 +112,11 @@ PyTorch 权重 (Oct-20) → BN folding → 逐层 float32 导出
 包内提供 `build/rerun_reports.tcl`：重新打开同一实现（`impl_1`）重跑报告。
 
 ```bat
-C:\Xilinx\Vivado\2018.3\bin\vivado.bat -mode batch -notrace ^
-  -source build\rerun_reports.tcl -tclargs D:\out_reports
+<Vivado>\bin\vivado.bat -mode batch -notrace ^
+  -source build\rerun_reports.tcl -tclargs <out_dir> <project.xpr>
 ```
 
 > 该命令为 **批处理模式**，不会弹出 Vivado 窗口；运行日志写入当前目录的 `vivado.log` / `vivado.jou`。
-> 脚本里的工程路径默认指向 `D:/fpga_work/yolov4_tiny/...`，换机器时改第一行 `set XPR`。
+> 工程路径通过第二个 `-tclargs` 参数传入（`.xpr` 文件），换机器不用改脚本。
 
 该命令可复测当前实现的时序/功耗/资源报告；交付版报告见 `reports/timing_summary_routed.rpt` 等。

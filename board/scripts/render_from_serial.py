@@ -14,15 +14,17 @@ from PIL import Image, ImageDraw, ImageFont
 LOG = sys.argv[1]
 IMGDIR = sys.argv[2]
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-OUT = sys.argv[3] if len(sys.argv) > 3 else os.path.join(PROJECT_ROOT, '06_文档与结果', 'rendered_results')
+OUT = sys.argv[3] if len(sys.argv) > 3 else os.path.join(PROJECT_ROOT, 'rendered_results')
 FONT = os.environ.get('FPGA_RENDER_FONT', '')
 NC = 36
 CLUSTER_PX = 3.0
-PARTIAL_MIN = 28   # 单帧类别数少于此值，视为串口截断，不渲染（正常 33~36 类/帧）
+KPT_LINE = re.compile(r'(?m)^KP (\d+) (\d+)/(\d+)')
 
 os.makedirs(OUT, exist_ok=True)
 
 txt = open(LOG, encoding='utf-8', errors='ignore').read()
+# 板端每帧会打印 "KP <frame> <n>/36"；只有实际 K 行数少于它，才算串口缺行
+declared = {int(m.group(1)): int(m.group(2)) for m in KPT_LINE.finditer(txt)}
 board = {}
 for m in re.finditer(r'K (\d+) (\d+) ([\d\.]+) ([\d\.]+) ([\d\.]+) ([\d\.]+) ([\d\.]+)', txt):
     f, c = int(m.group(1)), int(m.group(2))
@@ -114,10 +116,9 @@ for f in sorted(board):
 
     npos = len(clusters)
     n_classes = len(kp)
-    if n_classes < PARTIAL_MIN:
-        print('[WARN] 帧 %d 只有 %d 个类别（< %d），疑似串口抓取截断，已跳过该帧渲染。' % (f, n_classes, PARTIAL_MIN))
-        print('       原因：Read-Serial 在板子开始跑之后才打开串口，开头帧被截断；')
-        print('       正确做法：先运行 Read-Serial.bat，看到"已打开串口"后，再复位/上电板子。')
+    dec = declared.get(f)
+    if dec is not None and n_classes < dec:
+        print('[WARN] 帧 %d 实际 %d 个类别，板端声明 %d 个（串口数据确实缺行），已跳过。' % (f, n_classes, dec))
         skipped.append((f, n_classes))
         continue
     merged = sum(len(cl[6]) - 1 for cl in clusters)

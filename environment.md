@@ -68,9 +68,10 @@ python skill/pynq/03_env_and_offline_deploy/check_env.py
 
 ## 4. 已知限制
 
-1. `sim/scripts/legacy/` 下的脚本来自早期分析，**含作者机器绝对路径**（`D:\...`），仅供历史参考，不建议直接运行。
-2. `board/scripts/` 下脚本已全部改为**包内相对路径**（2026-10-29），无需替换路径；`sim/scripts/legacy/` 仍为历史脚本。
+1. `sim/scripts/legacy/` 下的脚本来自早期分析，依赖作者本机的中间产物；路径改为从环境变量 `SPECKLE_LEGACY_DIR` 解析（未设置时脚本会提示并退出），仅供历史参考。
+2. `board/scripts/`、`build/`、`tools/launcher/` 下脚本全部使用包内相对路径或命令行参数，无需改代码；Xilinx SDK / Vivado 位置通过 `-SdkPath`、`XILINX_SDK`、`XILINX_XSCT` 或 PATH 自动探测。
 3. 板端脚本依赖 Windows PowerShell 5.1（`read_serial.ps1` 用了 `System.IO.Ports`，不支持 PowerShell Core 的某些分支）。
 4. 未验证：Python 3.7 及以下（脚本用了 f-string 之外无高级语法，理论上可用但未实测）。
 5. PYNQ 技能脚本只做了离线逻辑验证，未在 PYNQ 实机运行。
 6. SD 拨码启动路径需在目标板上再验一次（JTAG 路径已实机验证）；板级功耗尚未实测（步骤见 `board/README.md` 第 8 节）。
+7. 图形化启动器：`tools/launcher/launcher.bat`（或 `python tools/launcher/launcher_gui.py`）把自检、JTAG、串口、做卡、编码、渲染、评分收在一个窗口里；动作定义在 `tools/launcher/actions.json`，加动作只改 JSON。

@@ -5,9 +5,25 @@ import sys
 
 import numpy as np
 
+# --- 路径解析（不再写死作者机器路径）---
+import os as _os
+from pathlib import Path as _Path
+_REPO = _Path(__file__).resolve().parents[3]
+_LEGACY = _Path(_os.environ.get('SPECKLE_LEGACY_DIR') or (_REPO / 'sim' / 'legacy_data'))
+
+
+def _J(*parts):
+    """作者本机中间产物目录（可用 SPECKLE_LEGACY_DIR 覆盖）。"""
+    return str(_LEGACY.joinpath(*parts))
+
+
+if not _LEGACY.is_dir():
+    _os.sys.exit('[skip] 本脚本是一次性诊断脚本，依赖作者本机的中间产物；'
+                 '把 SPECKLE_LEGACY_DIR 指向那个目录后再运行（当前: %s）' % _LEGACY)
+
 FILES = [
-    ('run1 (20:36)', r'D:\BaiduNetdiskDownload\AI_FOR_YOLOV4\work\fpga\serial_armkp.txt'),
-    ('run2 (20:4x)', r'D:\BaiduNetdiskDownload\AI_FOR_YOLOV4\work\fpga\serial_armkp_run2.txt'),
+    ('run1 (20:36)', _J('serial_armkp.txt')),
+    ('run2 (20:4x)', _J('serial_armkp_run2.txt')),
 ]
 
 all_frames = {}

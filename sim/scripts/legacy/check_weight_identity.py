@@ -7,8 +7,24 @@ import sys
 import numpy as np
 import torch
 
-ROOT = r'D:\BaiduNetdiskDownload\AI_FOR_YOLOV4'
-SD = r'D:\fpga_work\SD_CARD\yolov4_tiny_weights'
+# --- 路径解析（不再写死作者机器路径）---
+import os as _os
+from pathlib import Path as _Path
+_REPO = _Path(__file__).resolve().parents[3]
+_LEGACY = _Path(_os.environ.get('SPECKLE_LEGACY_DIR') or (_REPO / 'sim' / 'legacy_data'))
+
+
+def _J(*parts):
+    """作者本机中间产物目录（可用 SPECKLE_LEGACY_DIR 覆盖）。"""
+    return str(_LEGACY.joinpath(*parts))
+
+
+if not _LEGACY.is_dir():
+    _os.sys.exit('[skip] 本脚本是一次性诊断脚本，依赖作者本机的中间产物；'
+                 '把 SPECKLE_LEGACY_DIR 指向那个目录后再运行（当前: %s）' % _LEGACY)
+
+ROOT = str(_REPO)
+SD = _J('sd_card_weights')
 
 # 1) 读 SD 卡权重
 p = os.path.join(SD, 'BasicConv1', 'w.bin')
@@ -22,8 +38,8 @@ print('  reshape(32,3,3,3) OK')
 # 2) 找所有候选 pth
 cands = []
 for pat in [os.path.join(ROOT, 'work', 'logs_1019', '*.pth'),
-            r'D:\YOLOv4-Tiny-超声散斑项目\yolov4-tiny-pytorch\logs\*.pth',
-            r'D:\YOLOv4-Tiny-超声散斑项目\yolov4-tiny-pytorch\model_data\*.pth',
+            _J('yolov4-tiny-pytorch', 'logs', '*.pth'),
+            _J('yolov4-tiny-pytorch', 'model_data', '*.pth'),
             os.path.join(ROOT, 'yolov4-tiny-pytorch-master(1)', 'logs', '*.pth'),
             os.path.join(ROOT, 'yolov4-tiny-pytorch-master(1)', 'model_data', '*.pth')]:
     cands += glob.glob(pat)

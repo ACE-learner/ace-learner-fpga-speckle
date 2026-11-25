@@ -19,16 +19,20 @@ foreach ($EnvName in @('XILINX_XSCT', 'XILINX_SDK')) {
     $v = [Environment]::GetEnvironmentVariable($EnvName)
     if ($v) { $Candidates += $v; $Candidates += (Join-Path $v 'bin\xsct.bat') }
 }
-$Candidates += 'C:\Xilinx\SDK\2018.3\bin\xsct.bat'
-Get-ChildItem 'C:\Xilinx\SDK' -Directory -ErrorAction SilentlyContinue |
-    Sort-Object Name -Descending | ForEach-Object { $Candidates += (Join-Path $_.FullName 'bin\xsct.bat') }
+# common Xilinx install roots (any SDK version, newest first); override with -SdkPath or XILINX_SDK
+foreach ($base in @('C:\Xilinx\SDK', 'D:\Xilinx\SDK', (Join-Path $env:ProgramFiles 'Xilinx\SDK'))) {
+    if ($base -and (Test-Path -LiteralPath $base)) {
+        Get-ChildItem $base -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending | ForEach-Object { $Candidates += (Join-Path $_.FullName 'bin\xsct.bat') }
+    }
+}
 $Cmd = Get-Command xsct.bat -ErrorAction SilentlyContinue
 if ($Cmd) { $Candidates += $Cmd.Source }
 $Xsct = $Candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
 
 if (-not $Xsct) {
     Write-Host '[ERROR] xsct.bat not found (Vivado/SDK 2018.3).' -ForegroundColor Red
-    Write-Host '        Install SDK 2018.3, or: run_jtag.bat -SdkPath "C:\Xilinx\SDK\2018.3"' -ForegroundColor Yellow
+    Write-Host '        Install Xilinx SDK (2018.3 tested), or: run_jtag.bat -SdkPath "<SDK install dir>"' -ForegroundColor Yellow
     Write-Host '        Without SDK: use SD-card boot instead (prepare_sd_card.bat + BOOT switch to SD).' -ForegroundColor Yellow
     exit 2
 }

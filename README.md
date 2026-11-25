@@ -94,7 +94,8 @@ ALL DONE 54 frames
 ### 路径 B：JTAG 下载运行（需要 Vivado/SDK 2018.3）
 
 ```bat
-C:\Xilinx\SDK\2018.3\bin\xsct.bat board\scripts\run_on_board.tcl
+rem 自动探测 Xilinx SDK（也可加 -SdkPath "..." 指定）
+powershell -NoProfile -ExecutionPolicy Bypass -File board\scripts\run_jtag.ps1
 ```
 
 流程：`connect → rst -system → fpga -file bit → ps7_init → dow elf → con`。

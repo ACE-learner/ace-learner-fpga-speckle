@@ -1,0 +1,72 @@
+{
+  "_comment": "每个动作是一条完整命令行。占位符：{repo}=仓库根目录 {py}=当前 python {pythonw}=pythonw(无则 python) {pysh}=powershell {arg}=界面「参数」框内容（按空格/引号切分）。新增动作只要在这里加一项，无需改代码。",
+  "actions": [
+    {
+      "key": "selfcheck",
+      "title": "环境自检",
+      "desc": "检查 python / numpy / PIL、串口、Xilinx SDK、SD 卡、位流文件是否齐全。别人的电脑上第一件事跑这个。",
+      "cmd": ["{pysh}", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "{repo}\\board\\scripts\\selfcheck.ps1"]
+    },
+    {
+      "key": "jtag",
+      "title": "JTAG 下载运行",
+      "desc": "用 xsct 把 board/bitstream 里的 bit + ELF 下载到板子并运行；需要 JTAG 线和 Xilinx SDK。",
+      "needs": "Xilinx SDK",
+      "cmd": ["{pysh}", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "{repo}\\board\\scripts\\run_jtag.ps1"]
+    },
+    {
+      "key": "serial",
+      "title": "读串口",
+      "desc": "打开板子的 USB-UART 采集日志，按 Ctrl+C 结束。可用于 SD 卡启动场景。",
+      "cmd": ["{pysh}", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "{repo}\\board\\scripts\\read_serial.ps1", "-NoPause"]
+    },
+    {
+      "key": "prepare_sd",
+      "title": "制作 SD 启动卡",
+      "desc": "把 BOOT.bin / 权重 / 测试图写进 SD 卡。参数示例：-DriveLetter E -ImagesDir data\\images_philips_a3c -ReplaceExisting",
+      "cmd": ["{pysh}", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "{repo}\\board\\scripts\\prepare_sd_card.ps1", "{arg}"]
+    },
+    {
+      "key": "encode",
+      "title": "编码测试图",
+      "desc": "把普通图片编码成板端要的 imgN.bin（416x416 float32）。参数：<图片目录> <输出目录> [最多张数]",
+      "cmd": ["{py}", "{repo}\\board\\scripts\\encode_images.py", "{arg}"]
+    },
+    {
+      "key": "render",
+      "title": "渲染结果图",
+      "desc": "把串口日志里的关键点画回原图。参数：<串口日志> <图片目录> [输出目录]。示例：board\\logs\\serial_xxx.txt data\\images_philips_a3c",
+      "cmd": ["{py}", "{repo}\\board\\scripts\\render_from_serial.py", "{arg}"]
+    },
+    {
+      "key": "eval",
+      "title": "对标注评分",
+      "desc": "与 GT 标注比对算命中率。参数：<串口日志> [图片目录] [标注目录]，默认取 data/images_philips_a3c 与 data/labels_philips_a3c。",
+      "cmd": ["{py}", "{repo}\\board\\scripts\\eval_serial_vs_gt.py", "{arg}"]
+    },
+    {
+      "key": "decode",
+      "title": "解码 SD 卡结果",
+      "desc": "仅对写 out*.bin 的旧固件有用；当前发布版结果只走串口，请用「渲染结果图」。参数：<out目录> [图片目录] [输出目录]",
+      "cmd": ["{py}", "{repo}\\board\\scripts\\decode_sd_outputs.py", "{arg}"]
+    },
+    {
+      "key": "preview",
+      "title": "预览结果图",
+      "desc": "在窗口里浏览 rendered_results\\result_img*.png，左右方向键翻页。",
+      "internal": true
+    },
+    {
+      "key": "open_logs",
+      "title": "打开日志目录",
+      "desc": "打开 board\\logs。",
+      "internal": true
+    },
+    {
+      "key": "open_results",
+      "title": "打开结果目录",
+      "desc": "打开 rendered_results。",
+      "internal": true
+    }
+  ]
+}

@@ -10,9 +10,9 @@ import numpy as np
 import torch
 from PIL import Image
 
-ROOT = r'D:\BaiduNetdiskDownload\AI_FOR_YOLOV4'
+ROOT = str(_REPO)
 PROJ = os.path.join(ROOT, 'yolov4-tiny-pytorch-master(1)')
-GD = r'D:\fpga_work\board_out'
+GD = _J('board_out')
 NC, MASK = 36, [[3, 4, 5], [1, 2, 3]]
 
 sys.path.insert(0, PROJ)
@@ -20,13 +20,29 @@ from nets.yolo import YoloBody
 from utils.utils import get_anchors
 from utils.utils_bbox import DecodeBox
 
+# --- 路径解析（不再写死作者机器路径）---
+import os as _os
+from pathlib import Path as _Path
+_REPO = _Path(__file__).resolve().parents[3]
+_LEGACY = _Path(_os.environ.get('SPECKLE_LEGACY_DIR') or (_REPO / 'sim' / 'legacy_data'))
+
+
+def _J(*parts):
+    """作者本机中间产物目录（可用 SPECKLE_LEGACY_DIR 覆盖）。"""
+    return str(_LEGACY.joinpath(*parts))
+
+
+if not _LEGACY.is_dir():
+    _os.sys.exit('[skip] 本脚本是一次性诊断脚本，依赖作者本机的中间产物；'
+                 '把 SPECKLE_LEGACY_DIR 指向那个目录后再运行（当前: %s）' % _LEGACY)
+
 anchors, _ = get_anchors(os.path.join(PROJ, 'model_data', 'yolo_anchors.txt'))
 bu = DecodeBox(anchors, NC, (416, 416), MASK)
 
 CANDS = {
     'model_data/best_epoch_weights.pth (23888836)': os.path.join(PROJ, 'model_data', 'best_epoch_weights.pth'),
     'logs_1019 (Oct20, 23889255)': os.path.join(ROOT, 'work', 'logs_1019', 'best_epoch_weights.pth'),
-    '项目 logs/best (10-19, 23889255)': r'D:\YOLOv4-Tiny-超声散斑项目\yolov4-tiny-pytorch\logs\best_epoch_weights.pth',
+    '项目 logs/best (10-19, 23889255)': _J('yolov4-tiny-pytorch', 'logs', 'best_epoch_weights.pth'),
 }
 
 frame = 2

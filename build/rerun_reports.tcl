@@ -9,10 +9,11 @@
 
 set OUT [expr {[llength $argv] > 0 ? [lindex $argv 0] : "./rerun_reports_out"}]
 file mkdir $OUT
-set XPR "D:/fpga_work/yolov4_tiny/yolov4_tiny_iptest/yolov4_tiny_iptest.xpr"
-if {![file exists $XPR]} {
-    puts "ERROR: project not found: $XPR"
-    puts "       edit the XPR path at top of this script first."
+# usage: vivado -mode batch -source rerun_reports.tcl -tclargs <out_dir> <project.xpr>
+set XPR [expr {[llength $argv] > 1 ? [lindex $argv 1] : ""}]
+if {$XPR eq "" || ![file exists $XPR]} {
+    puts "ERROR: Vivado project (.xpr) not found: '$XPR'"
+    puts "       usage: vivado.bat -mode batch -notrace -source rerun_reports.tcl -tclargs <out_dir> <project.xpr>"
     exit 1
 }
 puts "=== open project: $XPR ==="

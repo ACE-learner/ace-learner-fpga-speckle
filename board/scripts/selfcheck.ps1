@@ -67,7 +67,9 @@ if ($Python) {
 }
 $ports = @([System.IO.Ports.SerialPort]::GetPortNames() | Sort-Object)
 if ($ports.Count -gt 0) { Ok ("COM ports: " + ($ports -join ', ')) } else { Wn 'no COM port (USB-UART not connected)' }
-if (Test-Path 'C:\Xilinx\SDK') { Ok 'Xilinx SDK installed' } else { Write-Host '       no Xilinx SDK (JTAG path unavailable; SD boot still works)' }
+$SdkRoots = @('C:\Xilinx\SDK', 'D:\Xilinx\SDK', (Join-Path $env:ProgramFiles 'Xilinx\SDK'))
+$SdkFound = $SdkRoots | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+if ($SdkFound) { Ok "Xilinx SDK: $SdkFound" } else { Write-Host '       no Xilinx SDK (JTAG path unavailable; SD boot still works)' }
 
 # SD card
 $vols = @(Get-Volume -ErrorAction SilentlyContinue | Where-Object { $_.DriveType -eq 'Removable' })
