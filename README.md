@@ -10,6 +10,12 @@ Zynq-7020 上的超声心肌散斑 **36 关键点**检测系统（2026 嵌入式
 - 精度：TOSHIBA A4C 54 帧板端 GT 命中 **79.12%**（PC 浮点 77.88%），
   Siemens A4C rca 56 帧板端 GT 命中 **77.48%**
 
+> **多模态扩展 · ECG 模拟信号生成器 v1.2.0**
+>
+> 仓库新增独立桌面模块 [`ecg_simulator/`](ecg_simulator/README.md)：基于 ECGSYN 动力学模型生成可复现的合成 ECG（GUI / CLI / Python API），
+> 输出波形、样本级数据、R 波基准事件及元数据。它用于后续“模拟超声心动图—心电”配对实验，目前是独立的信号生成模块，
+> 尚未接入 FPGA 或超声诊断仪。双击 [`ecg_simulator/launch_gui.bat`](ecg_simulator/launch_gui.bat) 即可启动。
+
 ## 发布
 
 - **工程包 v1.4**：https://github.com/ACE-learner/ace-learner-fpga-speckle/releases/tag/v1.4
@@ -49,6 +55,7 @@ Zynq-7020 上的超声心肌散斑 **36 关键点**检测系统（2026 嵌入式
 | `data/` | 测试序列（图像 + GT 标签）与参考结果；数据集说明见 `data/README_siemens_a4c_rca.md` |
 | `skill/` | 技能包：工作流、提示词、踩坑记录、证据索引、自检脚本 |
 | `report/` | 设计报告与模型协作记录 |
+| `ecg_simulator/` | 多模态扩展：ECG 模拟信号生成器 v1.2.0（桌面 GUI、CLI、Python API、自检与超声数据配对说明） |
 | `environment.md` | 环境版本矩阵与复现核对表 |
 
 ## 3. 数据集
@@ -169,6 +176,8 @@ python board/scripts/eval_serial_vs_gt.py <串口日志> <图片目录> <标签�
 - YOLOv4-Tiny 训练与 PC 推理基于开源 PyTorch 实现；
 - 超声数据集版权归原发布方，本仓库仅保留复现所需子集，不含患者身份信息；
   仅用于竞赛复现与学术研究，不得用于临床诊断或商业用途；
+- `ecg_simulator/` 的 ECGSYN 独立 Python port 基于 PhysicalEIT 的 ECGSYN-Python（原模型 McSharry 等，2003），按 GPLv2+ 分发；
+  该项目是合成信号实验工具，不是诊断软件，也不代表已经取得原始模拟超声数据的配对标注；
 - 本工程补充了 PS 端关键点后处理、SD/FatFS 修复、归一化坐标输出与验证工具链。
 
 ## 11. 提交结构对照（选题指南 3.3.5）
